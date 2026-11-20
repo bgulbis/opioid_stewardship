@@ -57,12 +57,14 @@ df_screen_groups <- raw_screen |>
     ) |> 
     summarize(
         across(c(oxycodone, tramadol), sum),
-        across(c(nurse_unit, med_datetime), first),
+        num_doses = n(),
+        across(nurse_unit, list(first = first, last = last)),
+        across(med_datetime, first),
         .by = c(mrn, encounter_csn)
     ) |> 
     filter(
         !(oxycodone > 1 & tramadol > 1),
-        nurse_unit %in% incl_nurse_units
+        nurse_unit_last %in% incl_nurse_units
     )
 
 # df_screen_dec25 <- filter(df_screen_groups, med_datetime >= mdy("12/1/2025"))
@@ -88,7 +90,7 @@ df_screen_cam_icus <- read_excel(
     select(-range_start, -range_end, -entry_date, -entry_time) 
 
 df_include <- df_screen_groups |> 
-    rename(dose_nurse_unit = nurse_unit) |> 
+    # rename(dose_nurse_unit = nurse_unit) |> 
     inner_join(df_screen_bcams, by = c("mrn", "encounter_csn"), relationship = "many-to-many") |> 
     filter(
         entry_datetime > med_datetime,
