@@ -99,5 +99,9 @@ df_include <- df_screen_groups |>
     arrange(mrn, encounter_csn, entry_datetime) |> 
     distinct(mrn, encounter_csn, .keep_all = TRUE) |> 
     mutate(group = if_else(oxycodone > 0, "oxycodone", "tramadol")) |> 
-    anti_join(df_screen_cam_icus, by = c("mrn", "encounter_csn"))
+    select(mrn, encounter_csn, group, num_tramadol = tramadol, num_oxycodone = oxycodone, med_datetime, 
+           bcam_datetime = entry_datetime, event, value, nurse_unit)
+    # anti_join(df_screen_cam_icus, by = c("mrn", "encounter_csn"))
+
+write.xlsx(df_include, paste0(f, "final/prelim_delirium_patients.xlsx"), overwrite = TRUE)
 
